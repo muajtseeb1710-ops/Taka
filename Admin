@@ -1,0 +1,154 @@
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+-- Remote
+local Remote = Instance.new("RemoteEvent")
+Remote.Name = "AdminRemote"
+Remote.Parent = RS
+
+-- Admin Name
+local Admins = {
+	["reallusionfu"] = true
+}
+
+local Banned = {}
+
+local function isAdmin(player)
+	return Admins[player.Name] == true
+end
+
+Players.PlayerAdded:Connect(function(plr)
+	if Banned[plr.UserId] then
+		plr:Kick("You are banned")
+	end
+end)
+
+Remote.OnServerEvent:Connect(function(player, cmd, targetName, value)
+	if not isAdmin(player) then return end
+	local target = Players:FindFirstChild(targetName)
+
+	-- 1 Kill
+	if cmd == "Kill" and target and target.Character then
+		target.Character:BreakJoints()
+
+	-- 2 Kick
+	elseif cmd == "Kick" and target then
+		target:Kick("Admin Kick")
+
+	-- 3 Ban
+	elseif cmd == "Ban" and target then
+		Banned[target.UserId] = true
+		target:Kick("You are banned")
+
+	-- 4 Teleport
+	elseif cmd == "Teleport" and target and target.Character and player.Character then
+		player.Character.HumanoidRootPart.CFrame =
+			target.Character.HumanoidRootPart.CFrame
+
+	-- 5 Bring
+	elseif cmd == "Bring" and target and target.Character and player.Character then
+		target.Character.HumanoidRootPart.CFrame =
+			player.Character.HumanoidRootPart.CFrame
+
+	-- 6 Speed
+	elseif cmd == "Speed" and target and target.Character then
+		target.Character.Humanoid.WalkSpeed = value or 100
+
+	-- 7 ResetSpeed
+	elseif cmd == "ResetSpeed" and target and target.Character then
+		target.Character.Humanoid.WalkSpeed = 16
+
+	-- 8 Jump
+	elseif cmd == "Jump" and target and target.Character then
+		target.Character.Humanoid.JumpPower = value or 150
+
+	-- 9 ResetJump
+	elseif cmd == "ResetJump" and target and target.Character then
+		target.Character.Humanoid.JumpPower = 50
+
+	-- 10 God
+	elseif cmd == "God" and target and target.Character then
+		local h = target.Character.Humanoid
+		h.MaxHealth = math.huge
+		h.Health = math.huge
+
+	-- 11 Ungod
+	elseif cmd == "Ungod" and target and target.Character then
+		local h = target.Character.Humanoid
+		h.MaxHealth = 100
+		h.Health = 100
+
+	-- 12 Freeze
+	elseif cmd == "Freeze" and target and target.Character then
+		target.Character.HumanoidRootPart.Anchored = true
+
+	-- 13 Unfreeze
+	elseif cmd == "Unfreeze" and target and target.Character then
+		target.Character.HumanoidRootPart.Anchored = false
+
+	-- 14 Heal
+	elseif cmd == "Heal" and target and target.Character then
+		target.Character.Humanoid.Health =
+			target.Character.Humanoid.MaxHealth
+
+	-- 15 Invisible
+	elseif cmd == "Invisible" and target and target.Character then
+		for _,p in pairs(target.Character:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Transparency = 1
+			end
+		end
+
+	-- 16 Visible
+	elseif cmd == "Visible" and target and target.Character then
+		for _,p in pairs(target.Character:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.Transparency = 0
+			end
+		end
+
+	-- 17 Day
+	elseif cmd == "Day" then
+		Lighting.ClockTime = 14
+
+	-- 18 Night
+	elseif cmd == "Night" then
+		Lighting.ClockTime = 0
+
+	-- 19 Shutdown
+	elseif cmd == "Shutdown" then
+		for _,plr in pairs(Players:GetPlayers()) do
+			plr:Kick("Server Shutdown")
+		end
+
+	-- 20 Damage
+	elseif cmd == "Damage" and target and target.Character then
+		target.Character.Humanoid:TakeDamage(value or 25)
+	end
+end)local RS = game:GetService("ReplicatedStorage")
+local Remote = RS:WaitForChild("AdminRemote")
+
+local gui = script.Parent
+local targetBox = gui.Frame.TargetName
+
+-- ตัวอย่างปุ่ม
+gui.Frame.Kill.MouseButton1Click:Connect(function()
+	Remote:FireServer("Kill", targetBox.Text)
+end)
+
+gui.Frame.Bring.MouseButton1Click:Connect(function()
+	Remote:FireServer("Bring", targetBox.Text)
+end)
+
+gui.Frame.God.MouseButton1Click:Connect(function()
+	Remote:FireServer("God", targetBox.Text)
+end)
+
+gui.Frame.Speed.MouseButton1Click:Connect(function()
+	Remote:FireServer("Speed", targetBox.Text, 100)
+end)
+
+gui.Frame.Freeze.MouseButton1Click:Connect(function()
+	Remote:FireServer("Freeze", targetBox.Text)
+end)
