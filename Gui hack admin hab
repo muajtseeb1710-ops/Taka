@@ -1,0 +1,51 @@
+-- MainGui.lua
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("AdminRemote")
+
+-- GUI หลัก
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "AdminGui"
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0, 400, 0, 300)
+main.Position = UDim2.new(0.5, -200, 0.5, -150)
+main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+main.Visible = true
+
+-- หัวข้อ
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,40)
+title.Text = "ADMIN PANEL"
+title.TextColor3 = Color3.new(1,1,1)
+title.BackgroundTransparency = 1
+title.TextScaled = true
+
+-- กล่องชื่อเป้าหมาย
+local box = Instance.new("TextBox", main)
+box.PlaceholderText = "ชื่อผู้เล่น"
+box.Size = UDim2.new(0.8,0,0,40)
+box.Position = UDim2.new(0.1,0,0.25,0)
+
+-- ปุ่มเตะตกแมพ
+local kickBtn = Instance.new("TextButton", main)
+kickBtn.Text = "เตะตกแมพ"
+kickBtn.Size = UDim2.new(0.8,0,0,40)
+kickBtn.Position = UDim2.new(0.1,0,0.45,0)
+kickBtn.BackgroundColor3 = Color3.fromRGB(200,60,60)
+kickBtn.TextColor3 = Color3.new(1,1,1)
+
+kickBtn.MouseButton1Click:Connect(function()
+	if box.Text ~= "" then
+		remote:FireServer("KickMap", box.Text)
+	end
+end)
+
+-- เมนูเพิ่มเติม (ตัวอย่าง)
+local info = Instance.new("TextLabel", main)
+info.Text = "Menu อื่นๆ: Kill / Freeze / TP (เพิ่มเองได้)"
+info.Size = UDim2.new(1,0,0,30)
+info.Position = UDim2.new(0,0,0.75,0)
+info.BackgroundTransparency = 1
+info.TextColor3 = Color3.new(1,1,1)
